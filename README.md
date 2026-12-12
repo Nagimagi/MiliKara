@@ -102,6 +102,22 @@ uv pip install "torch[device-gfx1100]" --index-url https://stable.repo.amd.com/r
   <sub>任务列表：上面的任务在等你确认第一句的位置，下面的已经完成，可以下载视频</sub>
 </p>
 
+## 改动摘要（akira fork · 基于 nagi-beta-wip）
+
+本分支在 `nagi-beta-wip` 基础上新增 **本地离线听音注音（日语 ASR + CTC 声学验证）**：
+
+- **按歌曲实际演唱发音自动标读音（两阶段协同）**：
+  - **第一阶段（所有预设前置必经）**：复用内置日语歌声模型 `mms-ja`，直接对词典多音字候选（`kara_align/reading/lyrics_dict.py`）逐一做 CTC 声学打分，先稳准选出常用多音词读音，避免受长元音拖拍、颤音或混响干扰；
+  - **第二阶段（按预设补抓词典外当て字）**：新增本地 ASR 与多模态模型加载模块（`kara_align/reading/asr.py`、`asr_download.py`、`qwen3_asr_backend/`），跨平台兼容 Windows（CPU / CUDA / ROCm）与 macOS（Apple Silicon / CPU），无需额外 pip 依赖。支持 `mms-dict`（推荐免下载，纯词典声学优选 + 极端异常词音拍补救）、`kana-whisper`（假名直出）、`qwen2.5-omni`（`Qwen/Qwen2.5-Omni-3B` 仅加载 Thinker，照歌词原文听唱音）以及 `qwen3-asr`（`Qwen/Qwen3-ASR-1.7B`，内嵌 Apache-2.0 兼容层离线开箱即用）。
+- **锚点假名对齐 + 歌词多音词词典 + CTC 声学门禁**：用已知假名与送假名作为锚点将听到的假名切回歌词词段（`align_kana.py`、`lyrics_dict.py`），并在 `EmissionCache` 上对比新旧读音的声学得分（`audio_reading.py`），自动过滤声学退化并标注置信度（高置信 / 建议试听）。
+- **双模式按需触发入口**：
+  - **详细模式**：读音页新增「听音注音」按钮、人工检查单行详情新增「听音识读音」按钮，支持对比 Diff、局部人声试听与行内微调读音后应用；
+  - **极简模式**：制作表单新增「听音注音」按需开关（开启后在对齐前自动执行并采纳高置信读音）；已完成任务卡片新增「听音重标」按钮，可复用分轨直接听音核对并一键重对齐重新导出视频。
+- **本机 OpenAI 兼容 API 免 Key**：`reading/llm.py` 对 `localhost` / `127.0.0.1` / `::1` 允许留空 API Key，方便本地离线运行 Ollama / LM Studio。
+- **混合注音与西文片假名音拍对齐**：
+  - 支持全局 `mixed`（混合）注音模式与多选标注对象（汉字 / 数字 / 西文 / 假名，默认仅汉字 + 数字）；单字可独立切换文字（原样 / 平假名 / 片假名 / 罗马音）并支持填写「自定义字幕注音（不影响对齐）」；
+  - 支持完整 Unicode 拉丁字母（含 `étoile`、`Über`、`C'est`、`rendez-vous` 等非英语西文及括号注音 `Magica(マジカ)` 折入）；仅对手动填了片假名（或手动指定假名对齐）的西文词走日语假名音拍对齐，AI/规则英文词仍保留英文拼写对齐。
+
 ## 改动摘要（nagi-beta-wip 分支）
 
 本分支相对于 main 的工作进展（尚未发布的改动，详见各文件与 `docs/`）：
