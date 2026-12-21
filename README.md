@@ -63,7 +63,7 @@
 
 离线版都由 GitHub Actions 构建（`.github/workflows/windows-package.yml`、`macos-package.yml`；打包脚本在 `packaging/`）。
 
-**从源码安装**：需要 Python 3.11+、[uv](https://docs.astral.sh/uv/)，以及带 libass 的 `ffmpeg`（macOS：`brew install ffmpeg-full`）。目前主要在 macOS（Apple 芯片）上使用和测试；Linux / Windows 上可以用 CPU、NVIDIA 显卡或 AMD 显卡（见下）运行。
+**从源码安装**：需要 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。`ffmpeg` 找不到时会自动下载一份静态构建（含 libass）到 `~/.kara_align/bin`，也可以用 `KARA_ALIGN_FFMPEG` 指定或自行安装（macOS：`brew install ffmpeg-full`）。目前主要在 macOS（Apple 芯片）上使用和测试；Linux / Windows 上可以用 CPU、NVIDIA 显卡或 AMD 显卡（见下）运行。
 
 ```bash
 git clone <仓库地址> MiliKara && cd MiliKara
@@ -115,6 +115,28 @@ uv pip install "torch[device-gfx1100]" --index-url https://stable.repo.amd.com/r
 
 <details>
 <summary>展开查看各批次更新记录与界面截图</summary>
+
+### Nagimagi's PR 第08批改动（2026-12-22）
+
+- **没装 ffmpeg 也能直接用**（`ffdl.py`、`audio/io.py`、`videodl.py`、`server.py`）：本地源码运行找不到 ffmpeg 时会自动下载一份静态构建（含 libass 字幕渲染；Windows 用 BtbN builds，macOS 用 evermeet.cx，Linux 用 johnvansickle），放在 `~/.kara_align/bin`，只下载一次；启动服务时也会在后台预下载。视频下载不再因为缺 ffmpeg 报 "merging of multiple formats but ffmpeg is not installed"。
+- **下载和导出的位置固定、看得见**（`store.app_dir()`、`videodl.py`、`service.py`、`storage.py`、`ToolsPanel.tsx`、`SimpleSettings.tsx`）：工具箱下载默认存到 MiliKara 文件夹下的 `Source`，导出视频默认存到 MiliKara 文件夹下的 `Video`（不再藏在每个项目各自的文件夹里），两个输入框的 placeholder 直接显示完整默认路径；旧版本写在项目里的 `exports/` 会在首次访问时自动搬进 `Video/`。设置了「导出目录」时仍优先用你填的目录。
+
+<details>
+<summary>截图（2 张）</summary>
+
+<p align="center">
+  <img src="docs/images/changelog/tools-source-dir.png" alt="工具箱：保存位置的 placeholder 显示默认路径 MiliKara\Source，留空时自动创建" width="860">
+  <br>
+  <sub>工具箱的保存位置直接显示默认路径（MiliKara 文件夹下的 Source），留空时自动创建</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/changelog/settings-export-dir.png" alt="设置 - 输出视频：导出目录的 placeholder 显示默认路径 MiliKara\Video，导出时自动创建" width="860">
+  <br>
+  <sub>设置 → 输出视频的导出目录直接显示默认路径（MiliKara 文件夹下的 Video），导出时自动创建</sub>
+</p>
+
+</details>
 
 ### Nagimagi's PR 第07批改动（2026-12-19）
 

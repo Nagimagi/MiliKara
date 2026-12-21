@@ -207,6 +207,11 @@ export async function downloadVideo(url: string, kind: 'video' | 'audio', dir?: 
   return api.post('/api/video/download', { url, kind, dir: (dir ?? '').trim() || null });
 }
 
+/** The default folders for 工具箱 downloads (Source) and exports (Video), both in the MiliKara folder. */
+export async function defaultDirs(): Promise<{ source: string; video: string }> {
+  return api.get('/api/default-dirs');
+}
+
 /**
  * Download a server file without leaving the page: failures become a readable
  * error instead of a JSON page.  Text exports are fetched and saved from a
